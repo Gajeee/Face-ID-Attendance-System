@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>UNITEN Attendance App</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -30,14 +30,15 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            overflow: hidden; /* Prevent body scroll */
         }
 
         /* Mobile Container */
         .app-container {
             width: 100%;
             max-width: 425px;
-            height: 100vh;
-            max-height: 900px;
+            height: 100vh; /* Fallback */
+            height: 100dvh; /* Mobile dynamic height */
             background-color: var(--bg-gray);
             position: relative;
             overflow: hidden;
@@ -53,17 +54,26 @@
             flex-direction: column;
             padding: 20px;
             overflow-y: auto;
-            padding-bottom: 100px; /* Space for nav */
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 90px; /* Space for nav */
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: var(--bg-gray);
+            z-index: 10;
         }
 
         .screen.active {
             display: flex;
-            animation: fadeIn 0.3s ease-in-out;
+            z-index: 20;
+            animation: fadeIn 0.2s ease-in-out;
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         /* --- Login Screen --- */
@@ -72,12 +82,8 @@
             align-items: center;
             background: var(--white);
             padding-bottom: 0;
-            z-index: 100;
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            z-index: 100; /* Highest priority */
+            position: fixed; /* Fixed to cover everything */
         }
 
         .logo-area {
@@ -116,7 +122,6 @@
             border-radius: var(--radius-input);
             font-size: 16px;
             outline: none;
-            transition: opacity 0.3s;
         }
 
         .maroon-input::placeholder {
@@ -135,6 +140,13 @@
             cursor: pointer;
             box-shadow: var(--shadow-btn);
             margin-top: 10px;
+            touch-action: manipulation; /* Fixes click delay */
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .btn-white:active {
+            transform: scale(0.98);
         }
 
         /* --- Dashboard --- */
@@ -215,12 +227,17 @@
             font-weight: bold;
             box-shadow: var(--shadow-btn);
             cursor: pointer;
+            touch-action: manipulation;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 10px;
+            position: relative;
+            z-index: 1;
         }
+
+        .menu-btn:active { transform: scale(0.98); }
 
         .menu-btn i {
             font-size: 24px;
@@ -231,9 +248,11 @@
         #scan-screen {
             align-items: center;
             justify-content: center;
-            background: #000; /* Pure black for camera contrast */
+            background: #000;
             padding-bottom: 0;
-            position: relative;
+            z-index: 200; /* Above nav */
+            position: fixed;
+            top: 0; left: 0;
         }
 
         .scan-frame {
@@ -260,6 +279,23 @@
             transform: scaleX(-1); /* Mirror effect */
         }
 
+        /* Fallback Simulation Mode */
+        .simulated-face {
+            width: 100%;
+            height: 100%;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #222;
+            color: #555;
+        }
+        
+        .simulated-face i {
+            font-size: 100px;
+            color: #444;
+        }
+
         .scan-overlay {
             position: absolute;
             top: 0;
@@ -267,7 +303,7 @@
             width: 100%;
             height: 100%;
             z-index: 10;
-            pointer-events: none;
+            pointer-events: none; /* Crucial for allowing clicks underneath if needed */
         }
 
         .scan-line {
@@ -279,7 +315,7 @@
             top: 0;
             left: 0;
             z-index: 11;
-            display: none; /* Hidden until scan starts */
+            display: none;
         }
 
         @keyframes scanAnim {
@@ -308,7 +344,6 @@
             transition: all 0.3s;
         }
         
-        /* Corner Placement */
         .tl { top: 10px; left: 10px; border-width: 4px 0 0 4px; border-radius: 10px 0 0 0; }
         .tr { top: 10px; right: 10px; border-width: 4px 4px 0 0; border-radius: 0 10px 0 0; }
         .bl { bottom: 10px; left: 10px; border-width: 0 0 4px 4px; border-radius: 0 0 0 10px; }
@@ -320,7 +355,6 @@
             height: 50px;
         }
 
-
         /* --- Success Screen --- */
         #success-screen {
             background: var(--white);
@@ -328,6 +362,8 @@
             align-items: center;
             text-align: center;
             padding: 30px;
+            z-index: 200;
+            position: fixed;
         }
 
         .success-icon {
@@ -368,7 +404,7 @@
             background: #ddd;
             border-radius: 50%;
             margin: 0 auto 15px;
-            background-image: url('pic1.jpeg'); /* Using local logo as avatar fallback */
+            background-image: url('pic1.jpeg');
             background-size: cover;
         }
 
@@ -392,6 +428,7 @@
             font-weight: bold;
             cursor: pointer;
             font-size: 14px;
+            touch-action: manipulation;
         }
 
         .settings-list {
@@ -426,10 +463,6 @@
             padding: 5px 0;
         }
 
-        .setting-input:disabled {
-            color: #555;
-        }
-
         /* --- Bottom Navigation --- */
         .bottom-nav {
             position: absolute;
@@ -438,15 +471,19 @@
             transform: translateX(-50%);
             width: 90%;
             height: 70px;
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
             border-radius: 35px;
-            display: flex;
+            display: none; /* Hidden by default */
             justify-content: space-around;
             align-items: center;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            z-index: 9999; /* Extremely high to ensure clicks work */
             padding: 0 10px;
+        }
+
+        .bottom-nav.visible {
+            display: flex;
         }
 
         .nav-item {
@@ -459,6 +496,7 @@
             font-size: 20px;
             cursor: pointer;
             transition: color 0.3s, transform 0.2s;
+            touch-action: manipulation;
         }
 
         .nav-item.active {
@@ -474,13 +512,8 @@
             border-radius: 50%;
             font-size: 24px;
             box-shadow: 0 4px 10px rgba(128, 0, 0, 0.4);
-            margin-top: -25px; /* Pop out effect */
+            margin-top: -25px;
         }
-
-        /* Helper classes */
-        .hidden { display: none !important; }
-        .maroon-text { color: var(--maroon); }
-
     </style>
 </head>
 <body>
@@ -490,16 +523,15 @@
     <!-- 1. LOGIN SCREEN -->
     <div id="login-screen" class="screen active">
         <div class="logo-area">
-            <!-- Local file pic1.jpeg -->
-            <img src="pic1.jpeg" alt="University Logo" onerror="this.src='https://via.placeholder.com/150?text=Logo'">
+            <img src="pic1.jpeg" alt="University Logo" onerror="this.src='https://via.placeholder.com/150/800000/ffffff?text=UNITEN'">
             <h1>Universiti Tenaga Nasional</h1>
         </div>
         <div class="login-form">
             <div class="input-group">
-                <input type="text" id="login-id" class="maroon-input" placeholder="Enter ID">
+                <input type="text" id="login-id" class="maroon-input" placeholder="Enter ID" autocomplete="off">
             </div>
             <div class="input-group">
-                <input type="password" id="login-pass" class="maroon-input" placeholder="Enter Password">
+                <input type="password" id="login-pass" class="maroon-input" placeholder="Enter Password" autocomplete="off">
             </div>
             <button class="btn-white" onclick="handleLogin()">Log In</button>
         </div>
@@ -553,6 +585,12 @@
             <!-- Real Camera Feed -->
             <video id="webcam" autoplay playsinline muted></video>
             
+            <!-- Simulation Mode (Fallback) -->
+            <div id="sim-mode" class="simulated-face">
+                <i class="fas fa-user-circle"></i>
+                <p style="margin-top:10px; font-size:12px; color:#888;">Camera Simulation</p>
+            </div>
+            
             <!-- Visual Overlays -->
             <div class="scan-overlay">
                 <div class="face-corner tl"></div>
@@ -567,7 +605,7 @@
 
     <!-- 4. SUCCESS SCREEN -->
     <div id="success-screen" class="screen">
-        <img src="pic1.jpeg" alt="Logo" style="width:80px; margin-bottom:20px;" onerror="this.src='https://via.placeholder.com/150?text=Logo'">
+        <img src="pic1.jpeg" alt="Logo" style="width:80px; margin-bottom:20px;" onerror="this.src='https://via.placeholder.com/150/800000/ffffff?text=UNITEN'">
         <div class="success-icon">
             <i class="fas fa-check"></i>
         </div>
@@ -623,17 +661,17 @@
                 <input type="tel" class="setting-input" value="+60 12-345 6789" disabled id="inp-mobile">
             </div>
         </div>
-        <button class="menu-btn" style="margin-top:20px; background:#333;" onclick="alert('Logged Out'); navigateTo('login-screen');">
+        <button class="menu-btn" style="margin-top:20px; background:#333;" onclick="handleLogout()">
             <i class="fas fa-sign-out-alt"></i> Log Out
         </button>
     </div>
 
     <!-- BOTTOM NAVIGATION BAR -->
-    <div class="bottom-nav hidden" id="main-nav">
+    <div class="bottom-nav" id="main-nav">
         <div class="nav-item active" onclick="navigateTo('dashboard-screen', this)">
             <i class="fas fa-home"></i>
         </div>
-        <div class="nav-item" onclick="navigateTo('dashboard-screen', this)"> <!-- Placeholder for Message -->
+        <div class="nav-item" onclick="showToast('Messages coming soon!')"> 
             <i class="fas fa-comment-dots"></i>
         </div>
         <div class="nav-item nav-item-center" onclick="startFaceScan()">
@@ -654,53 +692,59 @@
     let isPunchedIn = false; 
     let isEditing = false;
     let videoStream = null;
+    let isSimulationMode = false;
 
     // --- Navigation Logic ---
     function navigateTo(screenId, navElement = null) {
-        // If leaving scan screen, stop camera
+        // Stop camera if leaving scan screen
         if(document.getElementById('scan-screen').classList.contains('active')) {
             stopCamera();
         }
 
         // Hide all screens
         document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-        // Show target screen
-        document.getElementById(screenId).classList.add('active');
         
-        // Show/Hide Nav based on screen
+        // Show target screen
+        const target = document.getElementById(screenId);
+        target.classList.add('active');
+        
+        // Nav Visibility Logic
         const nav = document.getElementById('main-nav');
+        
         if(screenId === 'login-screen') {
-            nav.classList.add('hidden');
+            nav.classList.remove('visible');
         } else if (screenId === 'scan-screen' || screenId === 'success-screen') {
-            nav.classList.add('hidden');
+            nav.classList.remove('visible');
         } else {
-            nav.classList.remove('hidden');
+            nav.classList.add('visible');
         }
 
-        // Update Nav Icons
+        // Update Nav Active State
         if (navElement) {
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             navElement.classList.add('active');
-        } else if (screenId === 'dashboard-screen') {
-            // Manually set home active if navigating programmatically
+        } else if (screenId === 'dashboard-screen' && nav.classList.contains('visible')) {
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             document.querySelector('.fa-home').parentElement.classList.add('active');
         }
     }
 
     // --- Camera Logic ---
-    async function startCamera() {
+    async function startFaceScan() {
         navigateTo('scan-screen');
         
         const video = document.getElementById('webcam');
         const statusText = document.getElementById('scan-status-text');
         const scanLine = document.getElementById('scan-line');
         const frameBox = document.getElementById('scan-frame-box');
+        const simMode = document.getElementById('sim-mode');
 
         // Reset UI
         statusText.innerText = "Accessing Camera...";
+        statusText.style.color = "white";
         scanLine.style.display = 'none';
         frameBox.classList.remove('detected');
+        isSimulationMode = false;
 
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -710,24 +754,42 @@
             video.srcObject = stream;
             
             statusText.innerText = "Position Face in Frame";
-
-            // Simulate Detection Process
-            scanLine.style.display = 'block';
-            scanLine.style.animation = 'none';
-            scanLine.offsetHeight; /* trigger reflow */
-            scanLine.style.animation = 'scanAnim 2s infinite linear';
-
-            // Wait 2.5 seconds to "detect"
-            setTimeout(() => {
-                if(!videoStream) return; // User navigated away
-                performDetectionLogic();
-            }, 2500);
+            
+            // Start Scanning Animation
+            startScanAnimation();
 
         } catch (err) {
-            console.error("Camera Error:", err);
-            statusText.innerText = "Camera Access Denied / Unavailable";
-            statusText.style.color = "#ff4444";
+            console.warn("Camera Error / Permission Denied:", err);
+            // Fallback to Simulation
+            activateSimulationMode();
         }
+    }
+
+    function activateSimulationMode() {
+        const video = document.getElementById('webcam');
+        const simMode = document.getElementById('sim-mode');
+        const statusText = document.getElementById('scan-status-text');
+        
+        isSimulationMode = true;
+        video.style.display = 'none';
+        simMode.style.display = 'flex';
+        statusText.innerText = "Simulation Mode (No Camera)";
+        statusText.style.color = "#ffcc00";
+
+        startScanAnimation();
+    }
+
+    function startScanAnimation() {
+        const scanLine = document.getElementById('scan-line');
+        scanLine.style.display = 'block';
+        scanLine.style.animation = 'none';
+        scanLine.offsetHeight; /* trigger reflow */
+        scanLine.style.animation = 'scanAnim 2s infinite linear';
+
+        // Wait 2.5 seconds to "detect"
+        setTimeout(() => {
+            performDetectionLogic();
+        }, 2500);
     }
 
     function stopCamera() {
@@ -735,9 +797,17 @@
             videoStream.getTracks().forEach(track => track.stop());
             videoStream = null;
         }
+        // Reset UI for next time
+        const video = document.getElementById('webcam');
+        const simMode = document.getElementById('sim-mode');
+        video.style.display = 'block';
+        simMode.style.display = 'none';
     }
 
     function performDetectionLogic() {
+        // Double check we are still on the scan screen
+        if(!document.getElementById('scan-screen').classList.contains('active')) return;
+
         const statusText = document.getElementById('scan-status-text');
         const scanLine = document.getElementById('scan-line');
         const frameBox = document.getElementById('scan-frame-box');
@@ -768,7 +838,8 @@
         if(id && pass) {
             navigateTo('dashboard-screen');
         } else {
-            // Simple shake effect for error
+            showToast("Please enter ID and Password");
+            // Shake effect
             const btn = document.querySelector('.btn-white');
             btn.style.transform = 'translateX(5px)';
             setTimeout(() => btn.style.transform = 'translateX(0)', 100);
@@ -777,9 +848,16 @@
         }
     }
 
+    function handleLogout() {
+        isPunchedIn = false;
+        document.getElementById('login-id').value = '';
+        document.getElementById('login-pass').value = '';
+        navigateTo('login-screen');
+    }
+
     // --- Success Logic ---
     function showSuccess(type) {
-        stopCamera(); // Ensure camera stops before transition
+        stopCamera(); 
         const msg = document.getElementById('success-message');
         msg.innerText = `You Have Successfully\n${type}!`;
         navigateTo('success-screen');
@@ -806,21 +884,39 @@
                 inp.disabled = true;
                 inp.style.borderBottom = "none";
             });
-            // Simulate save
-            const toast = document.createElement('div');
-            toast.innerText = "Details Saved";
-            toast.style.position = "fixed";
-            toast.style.top = "20px";
-            toast.style.left = "50%";
-            toast.style.transform = "translateX(-50%)";
-            toast.style.background = "var(--dark-blue)";
-            toast.style.color = "white";
-            toast.style.padding = "10px 20px";
-            toast.style.borderRadius = "20px";
-            toast.style.zIndex = "2000";
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 2000);
+            showToast("Details Saved");
         }
+    }
+
+    // --- Toast Notification Helper ---
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.innerText = message;
+        toast.style.position = "fixed";
+        toast.style.top = "20px";
+        toast.style.left = "50%";
+        toast.style.transform = "translateX(-50%)";
+        toast.style.background = "var(--dark-blue)";
+        toast.style.color = "white";
+        toast.style.padding = "12px 24px";
+        toast.style.borderRadius = "25px";
+        toast.style.zIndex = "99999";
+        toast.style.fontSize = "14px";
+        toast.style.boxShadow = "0 4px 12px rgba(0,0,0,0.3)";
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s";
+        
+        document.body.appendChild(toast);
+        
+        // Trigger animation
+        requestAnimationFrame(() => {
+            toast.style.opacity = "1";
+        });
+
+        setTimeout(() => {
+            toast.style.opacity = "0";
+            setTimeout(() => toast.remove(), 300);
+        }, 2000);
     }
 </script>
 
